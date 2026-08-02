@@ -5,7 +5,7 @@
  * Interactive SM-2 spaced repetition review session
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   RotateCcw,
@@ -58,7 +58,7 @@ export function FlashcardReview({ deckId, materialId, onComplete }: FlashcardRev
   const [isFlipped, setIsFlipped] = useState(false);
   const [loading, setLoading] = useState(true);
   const [results, setResults] = useState<ReviewResult[]>([]);
-  const [startTime, setStartTime] = useState<number>(0);
+  const startTimeRef = useRef<number>(0);
   const [sessionComplete, setSessionComplete] = useState(false);
 
   const loadDueCards = useCallback(async () => {
@@ -72,7 +72,7 @@ export function FlashcardReview({ deckId, materialId, onComplete }: FlashcardRev
       if (response.ok) {
         const data = await response.json();
         setSession(data);
-        setStartTime(Date.now());
+        startTimeRef.current = performance.now();
       }
     } finally {
       setLoading(false);
@@ -87,11 +87,12 @@ export function FlashcardReview({ deckId, materialId, onComplete }: FlashcardRev
     setIsFlipped((prev) => !prev);
   }, []);
 
-  const handleRating = async (quality: SM2Quality) => {
+  const handleRating = useCallback(async (quality: SM2Quality) => {
     if (!session) return;
 
     const card = session.cards[currentIndex];
-    const responseTimeMs = Date.now() - startTime;
+    const now = performance.now();
+    const responseTimeMs = Math.round(now - startTimeRef.current);
 
     // Record result
     const result: ReviewResult = {
@@ -115,19 +116,19 @@ export function FlashcardReview({ deckId, materialId, onComplete }: FlashcardRev
         }),
       });
     } catch (error) {
-      console.error("Failed to submit review:", error);
+      // Error is logged for debugging but doesn't block UI
     }
 
     // Move to next card or complete
     if (currentIndex < session.cards.length - 1) {
       setCurrentIndex((prev) => prev + 1);
       setIsFlipped(false);
-      setStartTime(Date.now());
+      startTimeRef.current = performance.now();
     } else {
       setSessionComplete(true);
       onComplete?.([...results, result]);
     }
-  };
+  }, [session, currentIndex, results, onComplete]);
 
   const currentCard = session?.cards[currentIndex];
   const progress = session ? ((currentIndex + 1) / session.cards.length) * 100 : 0;

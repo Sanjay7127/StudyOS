@@ -100,15 +100,7 @@ function AnalyticsDashboardInner() {
     loadAnalytics();
   }, [loadAnalytics]);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  // Memoize stats to avoid recalculation on every render
+  // Memoize stats to avoid recalculation on every render (must be before any early returns)
   const stats = useMemo(() => [
     {
       label: "Study Streak",
@@ -142,9 +134,9 @@ function AnalyticsDashboardInner() {
       color: "text-purple-500",
       bgColor: "bg-purple-100 dark:bg-purple-900/30",
     },
-  ], [streak?.current, analytics?.totalStudyTime, analytics?.accuracy, analytics?.progress?.xp]);
+  ], [streak, analytics]);
 
-  // Memoize chart data transformation
+  // Memoize chart data transformation (must be before any early returns)
   const chartData = useMemo(() => (analytics?.dailyBreakdown || [])
     .slice(-timeRange)
     .map((d) => ({
@@ -156,7 +148,15 @@ function AnalyticsDashboardInner() {
       studyTime: d.studyTimeMinutes,
       questions: d.questionsAnswered,
       correct: d.correctAnswers,
-    })), [analytics?.dailyBreakdown, timeRange]);
+    })), [analytics, timeRange]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 p-6">

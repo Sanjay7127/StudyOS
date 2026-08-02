@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
@@ -20,9 +22,9 @@ export const metadata: Metadata = {
   },
   description: "An AI-powered learning operating system. Transform any document into an interactive study experience with RAG chat, flashcards, and personalized learning paths.",
   keywords: ["education", "AI", "learning", "study", "flashcards", "RAG", "spaced repetition", "knowledge graph"],
-  authors: [{ name: "StudyOS Team" }],
-  creator: "StudyOS",
-  publisher: "StudyOS",
+  authors: [{ name: "Prakash Sanjay Palani", url: "https://github.com/Sanjay7127" }],
+  creator: "Prakash Sanjay Palani",
+  publisher: "Prakash Sanjay Palani",
   applicationName: "StudyOS",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://studyos.app"),
   openGraph: {
@@ -89,6 +91,8 @@ export default function RootLayout({
         >
           {children}
         </ThemeProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

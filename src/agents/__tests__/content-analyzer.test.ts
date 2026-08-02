@@ -53,7 +53,7 @@ vi.mock("@google/generative-ai", () => {
 const { ContentAnalyzerAgent } = await import("@/agents/content-analyzer");
 
 describe("ContentAnalyzerAgent", () => {
-  let agent: ContentAnalyzerAgent;
+  let agent: InstanceType<typeof ContentAnalyzerAgent>;
   let context: AgentContext;
 
   beforeEach(() => {
@@ -296,7 +296,7 @@ predictions or decisions.
 
       const logs = agent.getLogs();
       expect(logs.length).toBeGreaterThan(0);
-      expect(logs.some((log) => log.level === "info")).toBe(true);
+      expect(logs.some((log: { level: string }) => log.level === "info")).toBe(true);
     });
 
     it("should clear logs", async () => {

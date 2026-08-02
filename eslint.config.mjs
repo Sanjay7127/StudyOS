@@ -13,6 +13,15 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  // Custom rule overrides for production
+  {
+    rules: {
+      // Downgrade to warning: valid data fetching patterns in useEffect
+      "react-hooks/set-state-in-effect": "warn",
+      // Downgrade to warning: performance.now() in event handlers is valid
+      "react-hooks/purity": "warn",
+    },
+  },
 ]);
 
 export default eslintConfig;

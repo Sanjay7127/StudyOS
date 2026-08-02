@@ -1,0 +1,13 @@
+# StudyOS Robots Configuration
+# https://github.com/Sanjay7127/StudyOS
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /dashboard
+Disallow: /workspace
+Disallow: /profile
+Disallow: /history
+
+Sitemap: https://studyos.app/sitemap.xml
