@@ -33,7 +33,8 @@ Complete guide for deploying StudyOS to production.
 1. Go to **Settings** → **API**
 2. Copy these values:
    - **Project URL**: `https://xxxxx.supabase.co`
-   - **anon public** key: `eyJhbGci...` (long JWT)
+   - **Publishable Key**: `sb_publishable_...` (for browser/client)
+   - **Secret Key**: `sb_secret_...` (for server-side only)
 
 ### 1.3 Enable Required Extensions
 
@@ -108,7 +109,7 @@ vercel link
 vercel env add NEXT_PUBLIC_SUPABASE_URL
 # Enter value when prompted, select: Production, Preview, Development
 
-vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY
+vercel env add NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 # Enter value when prompted, select: Production, Preview, Development
 
 # Required: AI Provider (at least one)
@@ -193,7 +194,7 @@ Expected response:
 ## Troubleshooting
 
 ### "Supabase client error"
-- Verify `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are correct
+- Verify `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are correct
 - Check Supabase project is not paused
 
 ### "AI provider error"
@@ -215,7 +216,8 @@ Expected response:
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anonymous key |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key (starts with `sb_publishable_`) |
+| `SUPABASE_SECRET_KEY` | No | Supabase secret key for server-side (starts with `sb_secret_`) |
 | `OPENAI_API_KEY` | Yes* | OpenAI API key |
 | `ANTHROPIC_API_KEY` | Alt | Anthropic API key |
 | `GOOGLE_AI_API_KEY` | Alt | Google AI key |

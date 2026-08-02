@@ -22,7 +22,7 @@ echo "Step 1: Checking environment variables..."
 MISSING=0
 
 check_env "NEXT_PUBLIC_SUPABASE_URL" || MISSING=1
-check_env "NEXT_PUBLIC_SUPABASE_ANON_KEY" || MISSING=1
+check_env "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || MISSING=1
 
 # Check for at least one AI provider
 if [ -z "$OPENAI_API_KEY" ] && [ -z "$ANTHROPIC_API_KEY" ] && [ -z "$GOOGLE_AI_API_KEY" ]; then

@@ -9,13 +9,15 @@ import { z } from 'zod';
  * Schema for environment variables
  */
 const envSchema = z.object({
-  // Required: Supabase
+  // Required: Supabase (New API Key System)
   NEXT_PUBLIC_SUPABASE_URL: z.string().url({
     message: 'NEXT_PUBLIC_SUPABASE_URL must be a valid URL',
   }),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1, {
-    message: 'NEXT_PUBLIC_SUPABASE_ANON_KEY is required',
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1, {
+    message: 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is required',
   }),
+  // Optional: Server-side secret key for admin operations
+  SUPABASE_SECRET_KEY: z.string().optional(),
 
   // Optional: AI Providers (at least one should be set for full functionality)
   OPENAI_API_KEY: z.string().optional(),
@@ -110,11 +112,12 @@ export function isDevelopment(): boolean {
 }
 
 /**
- * Get Supabase configuration
+ * Get Supabase configuration (New API Key System)
  */
-export function getSupabaseConfig(): { url: string; anonKey: string } {
+export function getSupabaseConfig(): { url: string; publishableKey: string; secretKey?: string } {
   return {
     url: process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    publishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    secretKey: process.env.SUPABASE_SECRET_KEY,
   };
 }

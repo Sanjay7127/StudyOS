@@ -37,7 +37,8 @@
 
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   SUPABASE_SECRET_KEY=sb_secret_...
    OPENAI_API_KEY=sk-...
    AI_PROVIDER=openai
    AI_MODEL=gpt-4o-mini
@@ -89,7 +90,7 @@ docker build -t studyos:latest .
 # Test locally
 docker run -p 3000:3000 \
   -e NEXT_PUBLIC_SUPABASE_URL=... \
-  -e NEXT_PUBLIC_SUPABASE_ANON_KEY=... \
+  -e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=... \
   -e OPENAI_API_KEY=... \
   studyos:latest
 ```
@@ -108,7 +109,7 @@ services:
     environment:
       - NODE_ENV=production
       - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
-      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
@@ -160,8 +161,8 @@ services:
 1. Create project at [supabase.com](https://supabase.com)
 2. Note down:
    - Project URL
-   - Anon key
-   - Service role key (for migrations)
+   - Publishable key (starts with `sb_publishable_`)
+   - Secret key (for server-side operations, starts with `sb_secret_`)
 
 ### Database Migration
 
@@ -207,7 +208,8 @@ USING (auth.uid() = user_id);
 | Variable | Description |
 |----------|-------------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key (starts with `sb_publishable_`) |
+| `SUPABASE_SECRET_KEY` | Supabase secret key (server-side only, starts with `sb_secret_`) |
 
 ### AI Provider (at least one required)
 
@@ -256,7 +258,7 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
 ```
 
 ### Automatic Deployment

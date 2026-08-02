@@ -265,9 +265,12 @@ cp .env.example .env.local
 Create `.env.local` with the following:
 
 ```env
-# Supabase (Required)
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+# Supabase (Required) - New API Key System
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+
+# Server-side only (optional, for admin operations)
+# SUPABASE_SECRET_KEY=sb_secret_...
 
 # AI Providers (At least one required)
 OPENAI_API_KEY=your_openai_key

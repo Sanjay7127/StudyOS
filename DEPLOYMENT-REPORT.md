@@ -22,7 +22,7 @@
 | Variable | Required | Status |
 |----------|----------|--------|
 | NEXT_PUBLIC_SUPABASE_URL | Yes | Configure in Vercel |
-| NEXT_PUBLIC_SUPABASE_ANON_KEY | Yes | Configure in Vercel |
+| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Yes | Configure in Vercel |
 | OPENAI_API_KEY | Yes* | Configure in Vercel |
 | ANTHROPIC_API_KEY | Optional | Configure if using Claude |
 | GOOGLE_AI_API_KEY | Optional | Configure if using Gemini |

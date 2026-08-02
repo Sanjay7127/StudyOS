@@ -164,7 +164,10 @@ connect-src 'self' https://*.supabase.co https://api.openai.com;
 # Never commit these to git
 OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...  # Public, safe to expose
+SUPABASE_SECRET_KEY=sb_secret_...  # Server-side only, NEVER expose
+
+# Public keys (safe to expose in browser)
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
 ### Git Ignore
