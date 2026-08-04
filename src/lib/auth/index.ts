@@ -46,13 +46,19 @@ export async function signUpWithEmail(credentials: RegisterInput) {
 // OAuth Authentication
 // =============================================
 
-export async function signInWithOAuth(provider: AuthProvider) {
+export async function signInWithOAuth(provider: AuthProvider, redirectTo?: string) {
   const supabase = createClient();
+
+  // Build callback URL with optional redirect destination
+  const callbackUrl = new URL("/auth/callback", window.location.origin);
+  if (redirectTo) {
+    callbackUrl.searchParams.set("redirect", redirectTo);
+  }
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
-      redirectTo: `${window.location.origin}/auth/callback`,
+      redirectTo: callbackUrl.toString(),
     },
   });
 

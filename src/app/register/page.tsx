@@ -70,7 +70,8 @@ export default function RegisterPage() {
     setIsOAuthLoading(provider);
 
     try {
-      await signInWithOAuth(provider);
+      // OAuth signup redirects to dashboard by default
+      await signInWithOAuth(provider, "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to sign up");
       setIsOAuthLoading(null);

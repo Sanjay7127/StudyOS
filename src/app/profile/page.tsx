@@ -11,6 +11,7 @@ import {
   Palette,
   Globe,
   Save,
+  Loader2,
 } from "lucide-react";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
@@ -20,8 +21,68 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/hooks/use-auth";
+
+function getInitials(name: string | null | undefined): string {
+  if (!name) return "U";
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+function formatDate(dateString: string | undefined): string {
+  if (!dateString) return "Unknown";
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
 
 export default function ProfilePage() {
+  const { user, loading } = useAuth();
+
+  // Extract user metadata with useMemo
+  const userMetadata = React.useMemo(() => {
+    const fullName = user?.user_metadata?.full_name || user?.user_metadata?.name || "User";
+    const nameParts = fullName.split(" ");
+    return {
+      fullName,
+      email: user?.email || "",
+      avatarUrl: user?.user_metadata?.avatar_url || user?.user_metadata?.picture,
+      createdAt: user?.created_at,
+      defaultFirstName: nameParts[0] || "",
+      defaultLastName: nameParts.slice(1).join(" ") || "",
+    };
+  }, [user]);
+
+  // Form state
+  const [firstName, setFirstName] = React.useState("");
+  const [lastName, setLastName] = React.useState("");
+  const [bio, setBio] = React.useState("");
+  const [isInitialized, setIsInitialized] = React.useState(false);
+
+  // Sync form state when user data becomes available (one-time initialization)
+  React.useEffect(() => {
+    if (user && !isInitialized) {
+      setFirstName(userMetadata.defaultFirstName);
+      setLastName(userMetadata.defaultLastName);
+      setIsInitialized(true);
+    }
+  }, [user, isInitialized, userMetadata.defaultFirstName, userMetadata.defaultLastName]);
+
+  const { fullName, email, avatarUrl, createdAt } = userMetadata;
+
+  if (loading) {
+    return (
+      <DashboardShell title="Profile" subtitle="Manage your account settings">
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      </DashboardShell>
+    );
+  }
+
   return (
     <DashboardShell title="Profile" subtitle="Manage your account settings">
       <div className="max-w-4xl mx-auto space-y-6">
@@ -35,9 +96,9 @@ export default function ProfilePage() {
               <div className="flex flex-col sm:flex-row items-center gap-6">
                 <div className="relative">
                   <Avatar className="h-24 w-24 border-4 border-primary/20">
-                    <AvatarImage src="/avatars/user.png" alt="User" />
+                    <AvatarImage src={avatarUrl} alt={fullName} />
                     <AvatarFallback className="text-2xl bg-primary/10 text-primary">
-                      JD
+                      {getInitials(fullName)}
                     </AvatarFallback>
                   </Avatar>
                   <Button
@@ -49,11 +110,11 @@ export default function ProfilePage() {
                   </Button>
                 </div>
                 <div className="text-center sm:text-left">
-                  <h2 className="text-2xl font-bold">John Doe</h2>
-                  <p className="text-muted-foreground">john@example.com</p>
+                  <h2 className="text-2xl font-bold">{fullName}</h2>
+                  <p className="text-muted-foreground">{email}</p>
                   <div className="flex items-center gap-2 mt-2 justify-center sm:justify-start">
                     <Badge variant="secondary">Free Plan</Badge>
-                    <Badge variant="outline">Member since Jan 2024</Badge>
+                    <Badge variant="outline">Member since {formatDate(createdAt)}</Badge>
                   </div>
                 </div>
                 <div className="sm:ml-auto">
@@ -101,11 +162,17 @@ export default function ProfilePage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <label className="text-sm font-medium">First Name</label>
-                      <Input defaultValue="John" />
+                      <Input
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                      />
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Last Name</label>
-                      <Input defaultValue="Doe" />
+                      <Input
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                      />
                     </div>
                   </div>
 
@@ -113,7 +180,12 @@ export default function ProfilePage() {
                     <label className="text-sm font-medium">Email</label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input defaultValue="john@example.com" className="pl-10" />
+                      <Input
+                        value={email}
+                        className="pl-10"
+                        disabled
+                        title="Email cannot be changed"
+                      />
                     </div>
                   </div>
 
@@ -122,7 +194,8 @@ export default function ProfilePage() {
                     <textarea
                       className="w-full h-24 p-3 rounded-lg bg-muted/50 border border-border resize-none focus:outline-none focus:ring-2 focus:ring-primary"
                       placeholder="Tell us about yourself..."
-                      defaultValue="Student passionate about learning with AI."
+                      value={bio}
+                      onChange={(e) => setBio(e.target.value)}
                     />
                   </div>
 

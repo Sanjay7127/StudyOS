@@ -70,7 +70,8 @@ function LoginForm() {
     setIsOAuthLoading(provider);
 
     try {
-      await signInWithOAuth(provider);
+      // Pass the redirect destination through OAuth flow
+      await signInWithOAuth(provider, redirect);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to sign in");
       setIsOAuthLoading(null);
